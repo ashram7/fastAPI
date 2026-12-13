@@ -1,7 +1,7 @@
 from fastapi import FastAPI
-from starlette.middleware.cors import CORSMiddleware
-from starlette.responses import FileResponse
-from starlette.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from domain.answer import answer_router
 from domain.question import question_router
@@ -13,6 +13,7 @@ origins = [
     "http://127.0.0.1:5173",
     "http://localhost:5173",
 ]
+# noinspection PyTypeChecker
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
