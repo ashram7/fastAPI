@@ -1,6 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from starlette import status
 
 from database import get_db
 from domain.answer import answer_schema, answer_crud
@@ -39,9 +38,7 @@ def answer_detail(answer_id: int, db: Session = Depends(get_db)):
     return answer
 
 @router.put("/update", status_code=status.HTTP_204_NO_CONTENT)
-def answer_update(_answer_update: answer_schema.AnswerUpdate, \
-                    db: Session = Depends(get_db), \
-                    current_user: User = Depends(get_current_user)):
+def answer_update(_answer_update: answer_schema.AnswerUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     db_answer = answer_crud.get_answer(db, answer_id=_answer_update.answer_id)
     if not db_answer:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="데이터를 찾을수 없습니다.")
@@ -50,9 +47,7 @@ def answer_update(_answer_update: answer_schema.AnswerUpdate, \
     answer_crud.update_answer(db=db, db_answer=db_answer, answer_update=_answer_update)
 
 @router.delete("/delete", status_code=status.HTTP_204_NO_CONTENT)
-def answer_delete(_answer_delete: answer_schema.AnswerDelete, \
-                        db: Session = Depends(get_db), \
-                        current_user: User = Depends(get_current_user)):
+def answer_delete(_answer_delete: answer_schema.AnswerDelete, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     db_answer = answer_crud.get_answer(db, answer_id=_answer_delete.answer_id)
     if not db_answer:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="데이터를 찾을수 없습니다.")
@@ -61,11 +56,8 @@ def answer_delete(_answer_delete: answer_schema.AnswerDelete, \
     answer_crud.delete_answer(db=db, db_answer=db_answer)
 
 @router.post("/vote", status_code=status.HTTP_204_NO_CONTENT)
-def answer_vote(_answer_vote: answer_schema.AnswerVote, \
-                db: Session = Depends(get_db), \
-                current_user: User = Depends(get_current_user)):
+def answer_vote(_answer_vote: answer_schema.AnswerVote, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     db_answer = answer_crud.get_answer(db, answer_id=_answer_vote.answer_id)
     if not db_answer:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, \
-                            detail="데이터를 찾을수 없습니다.")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="데이터를 찾을수 없습니다.")
     answer_crud.vote_answer(db, db_answer=db_answer, db_user=current_user)
