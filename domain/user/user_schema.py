@@ -1,5 +1,4 @@
-from pydantic import BaseModel, field_validator, EmailStr
-from pydantic_core.core_schema import FieldValidationInfo
+from pydantic import BaseModel, field_validator, EmailStr, ValidationInfo
 
 class UserCreate(BaseModel):
     username: str
@@ -14,7 +13,7 @@ class UserCreate(BaseModel):
         return v
 
     @field_validator('password2')
-    def passwords_match(cls, v, info: FieldValidationInfo):
+    def passwords_match(cls, v, info: ValidationInfo):
         if 'password1' in info.data and v != info.data['password1']:
             raise ValueError('비밀번호가 일치하지 않습니다')
         return v
@@ -23,3 +22,8 @@ class Token(BaseModel):
     access_token: str
     token_type: str
     username: str
+
+class User(BaseModel):
+    id: int
+    username: str
+    email: str
