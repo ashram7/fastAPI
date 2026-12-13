@@ -1,16 +1,29 @@
 from datetime import datetime
 from domain.question.question_schema import QuestionCreate, QuestionUpdate
-from models import Question, User
+from models import Question, User, Answer
 from sqlalchemy.orm import Session
 
 # skip은 조회한 데이터의 시작위치를 의미
 # 300 개의 데이터 중에서 21 ~ 30 번째 데이터를 가져오려면 skip은 20, limit 는 10
-def get_question_list(db: Session, skip: int = 0, limit: int = 10):
-    _question_list = db.query(Question)\
-    .order_by(Question.create_date.desc())
-    total = _question_list.count()
-    question_list = _question_list.offset(skip).limit(limit).all()
-    return total, question_list
+def get_question_list(db: Session, skip: int = 0, limit: int = 10, keyword: str = ''):
+    question_list = db.query(Question)
+    if keyword:
+        search = '%%{}%%'.format(keyword)
+        sub_query = db.query(Answer.question_id, Answer.content, User.username) \
+            .outerjoin(User, Answer.user_id == User.id).subquery()
+        question_list = question_list \
+            .outerjoin(User) \
+            .outerjoin(sub_query, sub_query.c.question_id == Question.id) \
+            .filter(Question.subject.ilike(search) |    # 질문제목
+                    Question.content.ilike(search) |    # 질문내용
+                    User.username.ilike(search) |       # 질문작성자
+                    sub_query.c.content.ilike(search) | # 답변내용
+                    sub_query.c.username.ilike(search)  # 답변작성자
+                    )
+    total = question_list.distinct().count()
+    question_list = question_list.order_by(Question.create_date.desc()) \
+        .offset(skip).limit(limit).distinct().all()
+    return total, question_list  # (전체 건수, 페이징 적용된 질문 목록)
 
 def get_question(db: Session, question_id: int):
     question = db.query(Question).get(question_id)
